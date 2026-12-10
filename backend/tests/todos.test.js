@@ -1,6 +1,8 @@
 /**
  * Feature 3 — Todo List Item Management
  * Spec: features/feature-3-todo-list-item-management.md
+ * Feature 5 — Todo Due Date
+ * Spec: features/feature-5-todo-due-date.md
  */
 import { app, db, request, registerUser, authHeader, syncTestDatabase, closeTestDatabase } from "./helpers.js";
 
@@ -199,6 +201,87 @@ describe("Feature 3 — Todo List Item Management", () => {
       expect([200, 204]).toContain(res.status);
       expect(await db.todo.count({ where: { listId: groceries.id } })).toBe(0);
       expect((await getTodos(userA.token, groceries.id)).status).toBe(404);
+    });
+  });
+});
+
+describe("Feature 5 — Todo Due Date", () => {
+  let list;
+
+  beforeEach(async () => {
+    list = await createList(userA.token, "Groceries");
+  });
+
+  describe("US-5.1 — Set a due date when creating a todo", () => {
+    it("User adds a todo with a due date", async () => {
+      const res = await createTodo(userA.token, list.id, { title: "Buy milk", dueDate: "2026-07-15" });
+
+      expect(res.status).toBe(201);
+      expect(res.body.dueDate).toBe("2026-07-15");
+
+      const listed = await getTodos(userA.token, list.id);
+      expect(listed.body[0].dueDate).toBe("2026-07-15");
+    });
+
+    it("User adds a todo without a due date", async () => {
+      const res = await createTodo(userA.token, list.id, { title: "Buy milk" });
+
+      expect(res.status).toBe(201);
+      expect(res.body.dueDate).toBeNull();
+    });
+
+    it("API rejects an invalid due date on create", async () => {
+      const res = await createTodo(userA.token, list.id, { title: "Task", dueDate: "not-a-date" });
+
+      expect(res.status).toBe(400);
+      expect(res.body).toEqual({ message: "Due date must be a valid date in YYYY-MM-DD format." });
+      expect(await db.todo.count()).toBe(0);
+    });
+  });
+
+  describe("US-5.3 — Edit or clear a due date", () => {
+    it("User sets a due date when editing a todo", async () => {
+      const todo = (await createTodo(userA.token, list.id, { title: "Buy milk" })).body;
+      const res = await request(app).put(`/todo/todos/${todo.id}`).set(authHeader(userA.token)).send({ dueDate: "2026-07-20" });
+
+      expect(res.status).toBe(200);
+      expect(res.body.dueDate).toBe("2026-07-20");
+    });
+
+    it("User clears a due date when editing a todo", async () => {
+      const todo = (await createTodo(userA.token, list.id, { title: "Buy milk", dueDate: "2026-07-20" })).body;
+      const res = await request(app).put(`/todo/todos/${todo.id}`).set(authHeader(userA.token)).send({ dueDate: null });
+
+      expect(res.status).toBe(200);
+      expect(res.body.dueDate).toBeNull();
+    });
+
+    it("Omitting dueDate on update leaves it unchanged", async () => {
+      const todo = (await createTodo(userA.token, list.id, { title: "Buy milk", dueDate: "2026-07-20" })).body;
+      const res = await request(app).put(`/todo/todos/${todo.id}`).set(authHeader(userA.token)).send({ title: "Buy oat milk" });
+
+      expect(res.status).toBe(200);
+      expect(res.body.dueDate).toBe("2026-07-20");
+    });
+
+    it("API rejects an invalid due date on update", async () => {
+      const todo = (await createTodo(userA.token, list.id, { title: "Buy milk", dueDate: "2026-07-20" })).body;
+      const res = await request(app).put(`/todo/todos/${todo.id}`).set(authHeader(userA.token)).send({ dueDate: "2026-99-99" });
+
+      expect(res.status).toBe(400);
+      expect(res.body).toEqual({ message: "Due date must be a valid date in YYYY-MM-DD format." });
+      expect((await db.todo.findByPk(todo.id)).dueDate).toBe("2026-07-20");
+    });
+
+    it("User cannot set due date on another user's todo", async () => {
+      const theirs = await createList(userB.token, "Theirs");
+      const todo = (await createTodo(userB.token, theirs.id, { title: "Theirs" })).body;
+
+      const res = await request(app).put(`/todo/todos/${todo.id}`).set(authHeader(userA.token)).send({ dueDate: "2026-07-15" });
+
+      expect(res.status).toBe(404);
+      expect(res.body).toEqual({ message: `Todo with id=${todo.id} not found.` });
+      expect((await db.todo.findByPk(todo.id)).dueDate).toBeNull();
     });
   });
 });

@@ -14,6 +14,12 @@ export default (sequelize, Sequelize) => {
       allowNull: false,
       defaultValue: false,
     },
+    // Feature 5 — optional calendar date (YYYY-MM-DD); null means no due date.
+    dueDate: {
+      type: Sequelize.DATEONLY,
+      allowNull: true,
+      defaultValue: null,
+    },
   });
 
   return Todo;

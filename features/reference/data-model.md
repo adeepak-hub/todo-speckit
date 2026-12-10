@@ -1,6 +1,6 @@
 # Data Model Reference
 
-**Status:** Features 1–4 on `dev` (Feature 4 adds no tables).
+**Status:** Features 1–5 on `dev`.
 
 ## Tables
 
@@ -37,6 +37,7 @@
 | `id` | INTEGER PK | Auto-increment |
 | `title` | STRING(255) | Required, trimmed |
 | `completed` | BOOLEAN | Default `false` |
+| `dueDate` | DATEONLY | Nullable (Feature 5) |
 | `listId` | INTEGER FK | → `lists.id`, cascade on list delete |
 | `userId` | INTEGER FK | → `users.id`; set from the session |
 | `createdAt` / `updatedAt` | DATE | Timestamps |
