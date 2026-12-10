@@ -103,7 +103,7 @@ async function save() {
       <v-form ref="form" data-test="edit-profile-form" @submit.prevent="save">
         <v-card-text>
           <v-alert v-if="errorMessage" type="error" class="mb-3" data-test="edit-profile-error">{{ errorMessage }}</v-alert>
-          <v-row dense>
+          <v-row density="comfortable">
             <v-col cols="12" sm="6">
               <v-text-field v-model="fName" name="profileFName" label="First name" :rules="required('First name')" />
             </v-col>

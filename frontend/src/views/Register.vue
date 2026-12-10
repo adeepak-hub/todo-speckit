@@ -59,7 +59,7 @@ async function createAccount() {
       <v-alert v-if="errorMessage" type="error" class="mb-4" data-test="register-error">{{ errorMessage }}</v-alert>
 
       <v-form ref="form" @submit.prevent="createAccount">
-        <v-row dense>
+        <v-row density="comfortable">
           <v-col cols="12" sm="6">
             <v-text-field v-model="fName" name="fName" label="First name" :rules="required('First name')" />
           </v-col>
