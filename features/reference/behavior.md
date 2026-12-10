@@ -33,3 +33,7 @@ They do **not** authorize new scope — implement only from `features/feature-*.
 | Deleting a list deletes its todos | `models/index.js` cascade | Feature 3 FR-008 |
 | Todos sorted incomplete first, then by `createdAt` | `todo.controller.js`, `ListItemsDialog.vue` | Feature 3 FR-009 |
 | Todo add/edit/delete happen only inside the list-items dialog | `Dashboard.vue`, `ListItemsDialog.vue` | Feature 3 FR-010 |
+| Users read and update only their own profile; anyone else's id answers `404` | `scope.js` `getAccessibleUserOrNull` | Feature 4 FR-002, FR-003 |
+| Profile fields trimmed and required; username lowercased; password optional (≥ 8 when sent) | `user.controller.js`, `EditProfileDialog.vue` | Feature 4 FR-004 – FR-006 |
+| After saving a profile, `localStorage.user` is refreshed and `user-logged-in` is dispatched | `EditProfileDialog.vue` | Feature 4 FR-008 |
+| Log out lives only in the profile dropdown; the menu bar has no Sign out button | `MenuBar.vue` | Feature 4 US-4.4 |

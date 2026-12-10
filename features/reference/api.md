@@ -1,6 +1,6 @@
 # API Reference
 
-**Status:** Features 1–3 on `dev`.
+**Status:** Features 1–4 on `dev`.
 
 All routes are mounted at `/todo` (see `backend/server.js`).
 
@@ -20,6 +20,8 @@ All routes are mounted at `/todo` (see `backend/server.js`).
 | `POST` | `/todo/lists/:listId/todos` | Yes | Add `{ title }` (owner = caller, `completed: false`) | `201 todo` |
 | `PUT` | `/todo/todos/:id` | Yes | Update `title` and/or `completed` | `200 todo` |
 | `DELETE` | `/todo/todos/:id` | Yes | Delete an owned todo | `200 { message }` |
+| `GET` | `/todo/users/:id` | Yes | Own profile only | `200 profile` |
+| `PUT` | `/todo/users/:id` | Yes | Update `{ fName, lName, email, username, password? }` | `200 profile` |
 
 **Session payload:** `{ userId, username, email, fName, lName, role, token }`
 
@@ -32,3 +34,5 @@ All routes are mounted at `/todo` (see `backend/server.js`).
 - Flat JSON responses (no `{ success, data }` envelope).
 - Errors: `{ "message": "..." }`.
 - Authenticated routes: `Authorization: Bearer <token>`; missing, invalid, or expired → `401` with an `Unauthorized…` message.
+
+**Profile:** `{ id, fName, lName, email, username, role, createdAt, updatedAt }` (never the password). Any other user id → `404 { message: "User with id=<id> not found." }`.
