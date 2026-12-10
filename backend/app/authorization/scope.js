@@ -19,3 +19,16 @@ export async function getAccessibleTodoOrNull(req, todoId) {
 }
 
 export const todoNotFound = (id) => ({ message: `Todo with id=${id} not found.` });
+
+/**
+ * Feature 4 — a user may read or update only their own profile.
+ * Returns null for a missing user and for anyone else (callers answer 404 either way).
+ */
+export async function getAccessibleUserOrNull(req, userId) {
+  if (userId !== req.user.id) {
+    return null;
+  }
+  return db.user.findByPk(userId);
+}
+
+export const userNotFound = (id) => ({ message: `User with id=${id} not found.` });

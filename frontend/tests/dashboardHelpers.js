@@ -1,11 +1,6 @@
 import { flushPromises } from "@vue/test-utils";
 
-/** Render dialogs inline so tests can reach their content (Vuetify teleports real dialogs). */
-export const dialogStub = {
-  name: "VDialog",
-  props: ["modelValue"],
-  template: '<div v-if="modelValue" class="dialog-stub"><slot :is-active="modelValue" /></div>',
-};
+export { dialogStub } from "./stubs.js";
 
 export function findButton(wrapper, text) {
   const button = wrapper.findAll("button").find((b) => b.text().trim() === text);

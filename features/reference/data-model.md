@@ -1,6 +1,6 @@
 # Data Model Reference
 
-**Status:** Features 1–3 on `dev`.
+**Status:** Features 1–4 on `dev` (Feature 4 adds no tables).
 
 ## Tables
 
