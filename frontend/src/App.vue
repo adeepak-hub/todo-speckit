@@ -1,8 +1,16 @@
 <script setup>
+import { computed } from "vue";
+import { useRoute } from "vue-router";
+import MenuBar from "./components/MenuBar.vue";
+
+const route = useRoute();
+// MenuBar is hidden on the public auth pages (login, register).
+const showMenuBar = computed(() => route.meta?.public !== true);
 </script>
 
 <template>
   <v-app>
+    <MenuBar v-if="showMenuBar" />
     <v-main>
       <router-view />
     </v-main>

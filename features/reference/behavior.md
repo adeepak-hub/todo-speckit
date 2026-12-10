@@ -22,3 +22,8 @@ They do **not** authorize new scope — implement only from `features/feature-*.
 | Password at least 8 characters; email must match the shared regex | backend validation + `Register.vue` | Feature 1 FR-009 |
 | Signed-out users are sent to login; signed-in users skip login/register | `router.js` `authGuard` | Feature 1 US-1.3, US-1.5 |
 | A `401` from the API clears `localStorage.user` and opens login | `services/services.js` | Feature 1 US-1.3 |
+| Lists belong to one user forever; every query is scoped by `req.user.id` | `authorization/scope.js` `getAccessibleListOrNull` | Feature 2 FR-002, FR-003 |
+| Another user's list answers `404`, never `403` | `list.controller.js` | Feature 2 Data Ownership |
+| List names trimmed, required, ≤ 100 characters | `list.controller.js`, `Dashboard.vue` | Feature 2 FR-005 |
+| Lists sorted alphabetically by name | `list.controller.js`, `Dashboard.vue` | Feature 2 FR-006 |
+| `MenuBar` (name + Sign out) shows on every route except login/register | `App.vue`, `MenuBar.vue` | Feature 2 Screen Requirements |

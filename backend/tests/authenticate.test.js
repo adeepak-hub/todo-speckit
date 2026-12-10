@@ -3,7 +3,7 @@
  * Spec: features/feature-1-user-auth.md
  */
 import express from "express";
-import { db, request, registerUser, authHeader, syncTestDatabase, closeTestDatabase } from "./helpers.js";
+import { app, db, request, registerUser, authHeader, syncTestDatabase, closeTestDatabase } from "./helpers.js";
 import { authenticate } from "../app/authorization/authorization.js";
 
 // Minimal protected route used to exercise the middleware on its own.
@@ -30,12 +30,14 @@ describe("Feature 1 — User Authentication & Session Management", () => {
 
     it("Protected API request succeeds with a valid session", async () => {
       const a = await registerUser();
-      await registerUser();
+      const b = await registerUser();
+      await request(app).post("/todo/lists").set(authHeader(a.token)).send({ name: "A list" });
+      await request(app).post("/todo/lists").set(authHeader(b.token)).send({ name: "B list" });
 
-      const res = await request(protectedApp).get("/protected").set(authHeader(a.token));
+      const res = await request(app).get("/todo/lists").set(authHeader(a.token));
 
       expect(res.status).toBe(200);
-      expect(res.body.user).toEqual(expect.objectContaining({ id: a.user.userId, username: a.user.username }));
+      expect(res.body.map((list) => list.name)).toEqual(["A list"]);
     });
 
     it("Expired or invalid session token", async () => {

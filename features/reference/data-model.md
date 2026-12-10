@@ -1,6 +1,6 @@
 # Data Model Reference
 
-**Status:** Feature 1 on `dev`.
+**Status:** Features 1–2 on `dev`.
 
 ## Tables
 
@@ -23,6 +23,15 @@
 | `expirationDate` | DATE | Created + 24 hours |
 | `userId` | INTEGER FK | → `users.id`, cascade delete |
 
+### `lists`
+| Field | Type | Rules |
+|-------|------|-------|
+| `id` | INTEGER PK | Auto-increment |
+| `name` | STRING(100) | Required, trimmed |
+| `userId` | INTEGER FK | → `users.id`; set from the session |
+| `createdAt` / `updatedAt` | DATE | Timestamps |
+
 ## Associations
 
 - `User hasMany Session` (`sessions`), `Session belongsTo User` (`user`)
+- `User hasMany List` (`lists`), `List belongsTo User` (`user`)
