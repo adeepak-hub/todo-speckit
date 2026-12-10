@@ -242,7 +242,7 @@ describe("Feature 3 — Todo List Item Management", () => {
       const wrapper = await mountDashboard([groceries]);
 
       await openItems(wrapper, "Groceries");
-      wrapper.findComponent({ name: "VCheckboxBtn" }).vm.$emit("update:modelValue", true);
+      wrapper.findComponent({ name: "VCheckbox" }).vm.$emit("update:modelValue", true);
       await flushPromises();
 
       expect(todoServices.updateTodo).toHaveBeenCalledWith(10, { completed: true });
@@ -256,7 +256,7 @@ describe("Feature 3 — Todo List Item Management", () => {
 
       await openItems(wrapper, "Groceries");
       expect(wrapper.find('[data-test="todo-row-10"] [data-test="todo-title"]').classes()).toContain("todo-completed");
-      wrapper.findComponent({ name: "VCheckboxBtn" }).vm.$emit("update:modelValue", false);
+      wrapper.findComponent({ name: "VCheckbox" }).vm.$emit("update:modelValue", false);
       await flushPromises();
 
       expect(todoServices.updateTodo).toHaveBeenCalledWith(10, { completed: false });

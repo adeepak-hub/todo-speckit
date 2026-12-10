@@ -193,9 +193,11 @@ async function deleteTodo() {
         <v-list v-else-if="todos.length > 0" lines="one">
           <v-list-item v-for="todo in todos" :key="todo.id" :data-test="`todo-row-${todo.id}`">
             <template #prepend>
-              <v-checkbox-btn
+              <v-checkbox
                 :model-value="todo.completed"
                 :aria-label="`Mark ${todo.title} complete`"
+                density="compact"
+                hide-details
                 @update:model-value="toggleCompleted(todo, $event)"
               />
             </template>
