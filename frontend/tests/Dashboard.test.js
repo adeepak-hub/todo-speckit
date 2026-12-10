@@ -3,6 +3,8 @@
  * Spec: features/feature-2-todo-list-management.md
  * Feature 3 — Todo List Item Management (list-items dialogs)
  * Spec: features/feature-3-todo-list-item-management.md
+ * Feature 5 — Todo Due Date (add/edit dialogs, row display, overdue styling)
+ * Spec: features/feature-5-todo-due-date.md
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { flushPromises } from "@vue/test-utils";
@@ -19,6 +21,7 @@ import listServices from "../src/services/listServices.js";
 import todoServices from "../src/services/todoServices.js";
 import Dashboard from "../src/views/Dashboard.vue";
 import { mountWithPlugins } from "./testUtils.js";
+import { formatDueDate } from "../src/config/validation.js";
 import { dialogStub, click, submit } from "./dashboardHelpers.js";
 
 async function mountDashboard(lists = []) {
@@ -164,7 +167,7 @@ describe("Feature 3 — Todo List Item Management", () => {
       await wrapper.find('input[name="todoTitle"]').setValue("Buy milk");
       await submit(wrapper, '[data-test="add-todo-form"]');
 
-      expect(todoServices.createTodo).toHaveBeenCalledWith(1, { title: "Buy milk" });
+      expect(todoServices.createTodo).toHaveBeenCalledWith(1, { title: "Buy milk", dueDate: null });
       expect(wrapper.find('[data-test="todo-row-10"]').text()).toContain("Buy milk");
       expect(wrapper.find('[data-test="add-todo-form"]').exists()).toBe(false);
     });
@@ -273,7 +276,7 @@ describe("Feature 3 — Todo List Item Management", () => {
       await wrapper.find('input[name="editTodoTitle"]').setValue("Buy oat milk");
       await submit(wrapper, '[data-test="edit-todo-form"]');
 
-      expect(todoServices.updateTodo).toHaveBeenCalledWith(10, { title: "Buy oat milk" });
+      expect(todoServices.updateTodo).toHaveBeenCalledWith(10, { title: "Buy oat milk", dueDate: null });
       expect(wrapper.find('[data-test="todo-row-10"]').text()).toContain("Buy oat milk");
     });
 
@@ -288,6 +291,104 @@ describe("Feature 3 — Todo List Item Management", () => {
 
       expect(todoServices.deleteTodo).toHaveBeenCalledWith(10);
       expect(wrapper.find('[data-test="todo-row-10"]').exists()).toBe(false);
+    });
+  });
+});
+
+function localDateString(offsetDays) {
+  const date = new Date();
+  date.setDate(date.getDate() + offsetDays);
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+describe("Feature 5 — Todo Due Date", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  describe("US-5.1 — Set a due date when creating a todo", () => {
+    it("User adds a todo with a due date", async () => {
+      todoServices.getTodos.mockResolvedValue({ data: [] });
+      todoServices.createTodo.mockResolvedValue({ data: { ...milk, dueDate: "2026-07-15" } });
+      const wrapper = await mountDashboard([groceries]);
+
+      await openItems(wrapper, "Groceries");
+      await click(wrapper, "+ Add Item");
+      await wrapper.find('input[name="todoTitle"]').setValue("Buy milk");
+      await wrapper.find('input[name="todoDueDate"]').setValue("2026-07-15");
+      await submit(wrapper, '[data-test="add-todo-form"]');
+
+      expect(todoServices.createTodo).toHaveBeenCalledWith(1, { title: "Buy milk", dueDate: "2026-07-15" });
+      expect(wrapper.find('[data-test="todo-row-10"] [data-test="todo-due-date"]').text()).toContain(formatDueDate("2026-07-15"));
+    });
+
+    it("User adds a todo without a due date", async () => {
+      todoServices.getTodos.mockResolvedValue({ data: [] });
+      todoServices.createTodo.mockResolvedValue({ data: { ...milk, dueDate: null } });
+      const wrapper = await mountDashboard([groceries]);
+
+      await openItems(wrapper, "Groceries");
+      await click(wrapper, "+ Add Item");
+      await wrapper.find('input[name="todoTitle"]').setValue("Buy milk");
+      await submit(wrapper, '[data-test="add-todo-form"]');
+
+      expect(todoServices.createTodo).toHaveBeenCalledWith(1, { title: "Buy milk", dueDate: null });
+      expect(wrapper.find('[data-test="todo-row-10"]').exists()).toBe(true);
+      expect(wrapper.find('[data-test="todo-row-10"] [data-test="todo-due-date"]').exists()).toBe(false);
+    });
+  });
+
+  describe("US-5.3 — Edit or clear a due date", () => {
+    it("User sets a due date when editing a todo", async () => {
+      todoServices.getTodos.mockResolvedValue({ data: [{ ...milk, dueDate: null }] });
+      todoServices.updateTodo.mockResolvedValue({ data: { ...milk, dueDate: "2026-07-20" } });
+      const wrapper = await mountDashboard([groceries]);
+
+      await openItems(wrapper, "Groceries");
+      await click(wrapper, '[aria-label="Edit todo"]');
+      expect(wrapper.find('input[name="editTodoDueDate"]').element.value).toBe("");
+      await wrapper.find('input[name="editTodoDueDate"]').setValue("2026-07-20");
+      await submit(wrapper, '[data-test="edit-todo-form"]');
+
+      expect(todoServices.updateTodo).toHaveBeenCalledWith(10, { title: "Buy milk", dueDate: "2026-07-20" });
+      expect(wrapper.find('[data-test="todo-row-10"] [data-test="todo-due-date"]').text()).toContain(formatDueDate("2026-07-20"));
+    });
+
+    it("User clears a due date when editing a todo", async () => {
+      todoServices.getTodos.mockResolvedValue({ data: [{ ...milk, dueDate: "2026-07-20" }] });
+      todoServices.updateTodo.mockResolvedValue({ data: { ...milk, dueDate: null } });
+      const wrapper = await mountDashboard([groceries]);
+
+      await openItems(wrapper, "Groceries");
+      await click(wrapper, '[aria-label="Edit todo"]');
+      expect(wrapper.find('input[name="editTodoDueDate"]').element.value).toBe("2026-07-20");
+      await wrapper.find('input[name="editTodoDueDate"]').setValue("");
+      await submit(wrapper, '[data-test="edit-todo-form"]');
+
+      expect(todoServices.updateTodo).toHaveBeenCalledWith(10, { title: "Buy milk", dueDate: null });
+      expect(wrapper.find('[data-test="todo-row-10"] [data-test="todo-due-date"]').exists()).toBe(false);
+    });
+  });
+
+  describe("US-5.4 — Spot overdue todos", () => {
+    it("Incomplete todo past due date is styled as overdue", async () => {
+      todoServices.getTodos.mockResolvedValue({ data: [{ ...milk, completed: false, dueDate: localDateString(-1) }] });
+      const wrapper = await mountDashboard([groceries]);
+
+      await openItems(wrapper, "Groceries");
+
+      expect(wrapper.find('[data-test="todo-due-date"]').classes()).toContain("todo-overdue");
+    });
+
+    it("Completed todo past due date is not styled as overdue", async () => {
+      todoServices.getTodos.mockResolvedValue({ data: [{ ...milk, completed: true, dueDate: localDateString(-1) }] });
+      const wrapper = await mountDashboard([groceries]);
+
+      await openItems(wrapper, "Groceries");
+
+      expect(wrapper.find('[data-test="todo-due-date"]').exists()).toBe(true);
+      expect(wrapper.find('[data-test="todo-due-date"]').classes()).not.toContain("todo-overdue");
     });
   });
 });

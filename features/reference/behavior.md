@@ -37,3 +37,6 @@ They do **not** authorize new scope — implement only from `features/feature-*.
 | Profile fields trimmed and required; username lowercased; password optional (≥ 8 when sent) | `user.controller.js`, `EditProfileDialog.vue` | Feature 4 FR-004 – FR-006 |
 | After saving a profile, `localStorage.user` is refreshed and `user-logged-in` is dispatched | `EditProfileDialog.vue` | Feature 4 FR-008 |
 | Log out lives only in the profile dropdown; the menu bar has no Sign out button | `MenuBar.vue` | Feature 4 US-4.4 |
+| Due dates are optional calendar dates (`YYYY-MM-DD`); `null` clears, omitted leaves unchanged | `todo.controller.js` | Feature 5 FR-002 – FR-006 |
+| Incomplete todos due before today (browser's local date) show overdue styling; completed never do | `ListItemsDialog.vue`, `config/validation.js` `isTodoOverdue` | Feature 5 FR-008 |
+| Todo order is unchanged by due dates | `todo.controller.js` | Feature 5 FR-007 |
