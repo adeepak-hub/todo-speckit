@@ -2,8 +2,6 @@
 
 **Living snapshot** of product rules currently in force on `dev`.
 
-Empty until Feature 1+ ships. See the OC CS Speckit repo’s `features/reference/behavior.md` for the intended shape (rule → enforcement → provenance).
-
 These files answer: *"What rules does the app enforce right now?"*  
 They do **not** authorize new scope — implement only from `features/feature-*.md`.
 
@@ -12,3 +10,15 @@ They do **not** authorize new scope — implement only from `features/feature-*.
 | [api.md](./api.md) | Routes / payloads |
 | [data-model.md](./data-model.md) | Tables / columns |
 | **This file** | Ownership, sort, validation, UI rules |
+
+## Rules in force
+
+| Rule | Enforcement | Provenance |
+|------|-------------|------------|
+| Sign in with username + password; usernames stored lowercase | `auth.controller.js` | Feature 1 FR-001, FR-006 |
+| Passwords hashed with bcrypt (10 rounds); never returned | `auth.controller.js`, `user.model.js` default scope | Feature 1 FR-003 |
+| Sessions last 24 hours; login reuses a non-expired session | `auth.controller.js` | Feature 1 FR-005, FR-006 |
+| Every protected request resolves `req.user` from the session token | `authorization/authorization.js` | Feature 1 FR-008 |
+| Password at least 8 characters; email must match the shared regex | backend validation + `Register.vue` | Feature 1 FR-009 |
+| Signed-out users are sent to login; signed-in users skip login/register | `router.js` `authGuard` | Feature 1 US-1.3, US-1.5 |
+| A `401` from the API clears `localStorage.user` and opens login | `services/services.js` | Feature 1 US-1.3 |
