@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, ref } from "vue";
 import listServices from "../services/listServices.js";
+import ListItemsDialog from "../components/ListItemsDialog.vue";
 
 const lists = ref([]);
 const loading = ref(false);
@@ -117,6 +118,15 @@ async function deleteList() {
   }
 }
 
+// Items dialog (Feature 3)
+const itemsDialog = ref(false);
+const itemsList = ref(null);
+
+function openItems(list) {
+  itemsList.value = list;
+  itemsDialog.value = true;
+}
+
 onMounted(loadLists);
 </script>
 
@@ -141,12 +151,21 @@ onMounted(loadLists);
         <v-list-item v-for="list in lists" :key="list.id" :data-test="`list-row-${list.id}`">
           <v-list-item-title class="text-body-1">{{ list.name }}</v-list-item-title>
           <template #append>
+            <v-btn
+              icon="mdi-format-list-checks"
+              size="small"
+              variant="text"
+              :aria-label="`View items for ${list.name}`"
+              @click="openItems(list)"
+            />
             <v-btn icon="mdi-pencil" size="small" variant="text" aria-label="Edit list" @click="openRename(list)" />
             <v-btn icon="mdi-delete" size="small" variant="text" color="error" aria-label="Delete list" @click="openDelete(list)" />
           </template>
         </v-list-item>
       </v-list>
     </v-card>
+
+    <ListItemsDialog v-model="itemsDialog" :list="itemsList" />
 
     <!-- New list -->
     <v-dialog v-model="newListDialog" max-width="420">

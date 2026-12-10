@@ -1,6 +1,6 @@
 # Data Model Reference
 
-**Status:** Features 1–2 on `dev`.
+**Status:** Features 1–3 on `dev`.
 
 ## Tables
 
@@ -31,7 +31,19 @@
 | `userId` | INTEGER FK | → `users.id`; set from the session |
 | `createdAt` / `updatedAt` | DATE | Timestamps |
 
+### `todos`
+| Field | Type | Rules |
+|-------|------|-------|
+| `id` | INTEGER PK | Auto-increment |
+| `title` | STRING(255) | Required, trimmed |
+| `completed` | BOOLEAN | Default `false` |
+| `listId` | INTEGER FK | → `lists.id`, cascade on list delete |
+| `userId` | INTEGER FK | → `users.id`; set from the session |
+| `createdAt` / `updatedAt` | DATE | Timestamps |
+
 ## Associations
 
 - `User hasMany Session` (`sessions`), `Session belongsTo User` (`user`)
 - `User hasMany List` (`lists`), `List belongsTo User` (`user`)
+- `List hasMany Todo` (`todos`, cascade), `Todo belongsTo List` (`list`)
+- `User hasMany Todo` (`todos`), `Todo belongsTo User` (`user`)
