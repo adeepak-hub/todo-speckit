@@ -9,9 +9,14 @@
     "dev": "node --watch server.js",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
     "test:watch": "node --experimental-vm-modules node_modules/jest/bin/jest.js --watch",
-    "bundle": "node scripts/make-deploy.mjs"
+    "bundle": "node scripts/make-deploy.mjs",
+    "db:create": "node app/scripts/create-databases.js"
   },
-  "keywords": ["node.js", "express", "sequelize"],
+  "keywords": [
+    "node.js",
+    "express",
+    "sequelize"
+  ],
   "license": "ISC",
   "dependencies": {
     "bcryptjs": "^2.4.3",

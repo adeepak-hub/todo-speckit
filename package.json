@@ -3,6 +3,10 @@
   "private": true,
   "description": "OC CS Speckit — Spec-Driven Development kit with Todo example application (monorepo root)",
   "scripts": {
+    "setup": "npm install --prefix backend && npm install --prefix frontend",
+    "db:create": "npm run db:create --prefix backend",
+    "dev:backend": "npm run dev --prefix backend",
+    "dev:frontend": "npm run dev --prefix frontend",
     "build:frontend": "npm run build --prefix frontend",
     "bundle:frontend": "npm run bundle --prefix frontend",
     "bundle:backend": "npm run bundle --prefix backend",
