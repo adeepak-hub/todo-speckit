@@ -1,6 +1,6 @@
 # API Reference
 
-**Status:** Features 1–2 on `dev`.
+**Status:** Features 1–3 on `dev`.
 
 All routes are mounted at `/todo` (see `backend/server.js`).
 
@@ -15,11 +15,17 @@ All routes are mounted at `/todo` (see `backend/server.js`).
 | `GET` | `/todo/lists` | Yes | Caller's lists, A→Z by name | `200 [list]` |
 | `POST` | `/todo/lists` | Yes | Create `{ name }` (owner = caller) | `201 list` |
 | `PUT` | `/todo/lists/:listId` | Yes | Rename `{ name }` | `200 list` |
-| `DELETE` | `/todo/lists/:listId` | Yes | Delete an owned list | `200 { message }` |
+| `DELETE` | `/todo/lists/:listId` | Yes | Delete an owned list (and its todos) | `200 { message }` |
+| `GET` | `/todo/lists/:listId/todos` | Yes | Todos in an owned list (incomplete first, then oldest) | `200 [todo]` |
+| `POST` | `/todo/lists/:listId/todos` | Yes | Add `{ title }` (owner = caller, `completed: false`) | `201 todo` |
+| `PUT` | `/todo/todos/:id` | Yes | Update `title` and/or `completed` | `200 todo` |
+| `DELETE` | `/todo/todos/:id` | Yes | Delete an owned todo | `200 { message }` |
 
 **Session payload:** `{ userId, username, email, fName, lName, role, token }`
 
 **List:** `{ id, name, userId, createdAt, updatedAt }`. Another user's list → `404 { message: "List with id=<id> not found." }`; non-numeric id → `400`.
+
+**Todo:** `{ id, listId, title, completed, userId, createdAt, updatedAt }`. Another user's todo → `404 { message: "Todo with id=<id> not found." }`.
 
 ## Conventions
 

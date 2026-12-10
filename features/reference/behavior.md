@@ -27,3 +27,9 @@ They do **not** authorize new scope — implement only from `features/feature-*.
 | List names trimmed, required, ≤ 100 characters | `list.controller.js`, `Dashboard.vue` | Feature 2 FR-005 |
 | Lists sorted alphabetically by name | `list.controller.js`, `Dashboard.vue` | Feature 2 FR-006 |
 | `MenuBar` (name + Sign out) shows on every route except login/register | `App.vue`, `MenuBar.vue` | Feature 2 Screen Requirements |
+| Todos need an owned parent list; every todo query is scoped by `req.user.id` | `scope.js` `getAccessibleTodoOrNull`, `todo.controller.js` | Feature 3 FR-003, FR-004 |
+| Another user's list or todo answers `404` | `todo.controller.js` | Feature 3 Data Ownership |
+| Titles trimmed, required, ≤ 255 characters; new todos start incomplete | `todo.controller.js`, `ListItemsDialog.vue` | Feature 3 FR-006, FR-007 |
+| Deleting a list deletes its todos | `models/index.js` cascade | Feature 3 FR-008 |
+| Todos sorted incomplete first, then by `createdAt` | `todo.controller.js`, `ListItemsDialog.vue` | Feature 3 FR-009 |
+| Todo add/edit/delete happen only inside the list-items dialog | `Dashboard.vue`, `ListItemsDialog.vue` | Feature 3 FR-010 |
